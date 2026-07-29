@@ -1,0 +1,16 @@
+Equipment_ID,Equipment_Name,Category,Model,Plant_Zone,Install_Date,Criticality_Rating,Max_RPM_Rating
+PUMP-101,Main Feed Pump A,Centrifugal Pump,CP-X500,Zone A - Processing,2021-03-15,High,3600
+PUMP-102,Main Feed Pump B,Centrifugal Pump,CP-X500,Zone A - Processing,2021-03-15,High,3600
+PUMP-103,Coolant Recirc Pump,Centrifugal Pump,CP-Lite,Zone B - Utilities,2022-01-10,Medium,2400
+PUMP-104,Chemical Transfer Pump,Centrifugal Pump,CP-ChemPro,Zone B - Utilities,2020-08-20,Critical,3000
+PUMP-105,Slurry Transfer Pump,Centrifugal Pump,CP-Heavy,Zone A - Processing,2019-11-05,Critical,1800
+MTR-201,Extruder Drive Motor 1,Electric Motor,EM-V800,Zone C - Manufacturing,2020-05-12,Critical,1750
+MTR-202,Extruder Drive Motor 2,Electric Motor,EM-V800,Zone C - Manufacturing,2020-05-12,Critical,1750
+MTR-203,Conveyor Drive Motor,Electric Motor,EM-Standard,Zone D - Packaging,2022-06-01,Medium,1200
+MTR-204,Compressor Motor A,Electric Motor,EM-Turbo,Zone C - Manufacturing,2021-11-18,High,3500
+MTR-205,Blower Fan Motor,Electric Motor,EM-AirMax,Zone D - Packaging,2023-02-14,Low,1500
+PIPE-301,High Pressure Steam Line,Industrial Pipeline,PL-Steel-8in,Zone E - Thermal Plant,2018-04-10,Critical,0
+PIPE-302,Hydraulic Main Supply,Industrial Pipeline,PL-Flex-4in,Zone F - Assembly Line,2021-09-30,High,0
+PIPE-303,Cooling Water Line A,Industrial Pipeline,PL-PVC-12in,Zone E - Thermal Plant,2019-07-22,Medium,0
+PIPE-304,Gas Feed Pipe Alpha,Industrial Pipeline,PL-Alloy-6in,Zone F - Assembly Line,2020-01-15,Critical,0
+PIPE-305,Wastewater Discharge Pipe,Industrial Pipeline,PL-HDPE-10in,Zone E - Thermal Plant,2022-10-05,Low,0

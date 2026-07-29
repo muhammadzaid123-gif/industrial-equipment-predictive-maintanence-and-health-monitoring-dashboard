@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial Equipment Predictive Maintenance Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+        }
+        .nav-btn.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .badge-critical {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid #ef4444;
+        }
+        .badge-warning {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid #f59e0b;
+        }
+        .badge-healthy {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid #10b981;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- TOP HEADER BAR -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xl font-bold">
+                <i class="fa-solid fa-industry"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white">Industrial Predictive Maintenance & Health Monitoring</h1>
+                <p class="text-xs text-slate-400">Enterprise Reliability Engineering & IoT Telemetry Analytics</p>
+            </div>
+        </div>
+
+        <!-- PAGE TABS -->
+        <nav class="flex space-x-2 bg-slate-800 p-1.5 rounded-lg border border-slate-700 mt-2 sm:mt-0">
+            <button onclick="switchTab('page1')" id="tab-page1" class="nav-btn active px-4 py-2 text-xs sm:text-sm rounded-md transition duration-200">
+                <i class="fa-solid fa-chart-pie mr-2"></i>1. Fleet Overview
+            </button>
+            <button onclick="switchTab('page2')" id="tab-page2" class="nav-btn px-4 py-2 text-xs sm:text-sm rounded-md text-slate-300 hover:text-white transition duration-200">
+                <i class="fa-solid fa-microchip mr-2"></i>2. Equipment Deep-Dive
+            </button>
+            <button onclick="switchTab('page3')" id="tab-page3" class="nav-btn px-4 py-2 text-xs sm:text-sm rounded-md text-slate-300 hover:text-white transition duration-200">
+                <i class="fa-solid fa-wrench mr-2"></i>3. Maintenance Schedule
+            </button>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
+
+        <!-- ========================================================================= -->
+        <!-- PAGE 1: EXECUTIVE FLEET OVERVIEW -->
+        <!-- ========================================================================= -->
+        <div id="page1" class="tab-content space-y-6">
+            <!-- KPI CARDS RIBBON -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="card p-5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Fleet Operational Availability</p>
+                            <h3 id="kpi-availability" class="text-3xl font-extrabold text-white mt-1">98.2%</h3>
+                        </div>
+                        <div class="p-2.5 bg-blue-500/10 text-blue-400 rounded-lg text-lg">
+                            <i class="fa-solid fa-percent"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-emerald-400 mt-3"><i class="fa-solid fa-arrow-up mr-1"></i>+0.4% vs last month</p>
+                </div>
+
+                <div class="card p-5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Critical Alerts</p>
+                            <h3 id="kpi-critical" class="text-3xl font-extrabold text-red-400 mt-1">0</h3>
+                        </div>
+                        <div class="p-2.5 bg-red-500/10 text-red-400 rounded-lg text-lg">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Exceeding ISO 10816 limits</p>
+                </div>
+
+                <div class="card p-5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Estimated Downtime Loss</p>
+                            <h3 id="kpi-downtime-cost" class="text-3xl font-extrabold text-white mt-1">$0</h3>
+                        </div>
+                        <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-lg text-lg">
+                            <i class="fa-solid fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">$500/hr operational loss baseline</p>
+                </div>
+
+                <div class="card p-5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Fleet MTBF (Operating Hrs)</p>
+                            <h3 id="kpi-mtbf" class="text-3xl font-extrabold text-white mt-1">0 Hrs</h3>
+                        </div>
+                        <div class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-lg text-lg">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Mean Time Between Failures</p>
+                </div>
+            </div>
+
+            <!-- VISUALS GRID -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Fleet Status Donut Chart -->
+                <div class="card p-5 lg:col-span-1 flex flex-col">
+                    <h2 class="text-base font-semibold text-white mb-2">Fleet Health Distribution</h2>
+                    <p class="text-xs text-slate-400 mb-4">ISO 10816 Vibration & Thermal Limits</p>
+                    <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+                        <canvas id="chart-fleet-status"></canvas>
+                    </div>
+                </div>
+
+                <!-- Plant Zone Health Heatmap Bar Chart -->
+                <div class="card p-5 lg:col-span-2 flex flex-col">
+                    <h2 class="text-base font-semibold text-white mb-2">Plant Zone Health Risk Index</h2>
+                    <p class="text-xs text-slate-400 mb-4">Average Health Score (0 - 100) per Facility Zone</p>
+                    <div class="relative flex-1 min-h-[240px]">
+                        <canvas id="chart-zone-risk"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOP HIGH RISK ASSETS TABLE -->
+            <div class="card p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white">Top 5 High-Risk Assets (Immediate Action Required)</h2>
+                        <p class="text-xs text-slate-400">Ranked dynamically by Health Index and peak sensor anomalies</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-800 text-slate-300 uppercase tracking-wider text-[11px] border-b border-slate-700">
+                            <tr>
+                                <th class="p-3">Equipment ID</th>
+                                <th class="p-3">Asset Name</th>
+                                <th class="p-3">Category</th>
+                                <th class="p-3">Plant Zone</th>
+                                <th class="p-3">Max Vib (mm/s)</th>
+                                <th class="p-3">Max Temp (°C)</th>
+                                <th class="p-3">Health Score</th>
+                                <th class="p-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-high-risk" class="divide-y divide-slate-800 text-slate-200">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ========================================================================= -->
+        <!-- PAGE 2: EQUIPMENT DEEP-DIVE & TELEMETRY ANALYSIS -->
+        <!-- ========================================================================= -->
+        <div id="page2" class="tab-content hidden space-y-6">
+            <!-- EQUIPMENT SELECTOR BAR -->
+            <div class="card p-4 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-filter text-blue-400 text-lg"></i>
+                    <div>
+                        <label class="text-xs text-slate-400 font-medium block">Select Equipment for Telemetry Diagnostic:</label>
+                        <select id="select-asset" onchange="loadTelemetryChart()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-md px-3 py-1.5 font-semibold focus:outline-none focus:border-blue-500 mt-1">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                <div id="asset-meta-badge" class="flex items-center space-x-4 text-xs text-slate-300 bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- CONTROL CHARTS GRID -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Vibration Control Chart -->
+                <div class="card p-5">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="text-base font-semibold text-white">Vibration Velocity Time-Series (mm/s)</h2>
+                        <span class="text-xs bg-red-500/20 text-red-400 border border-red-500/40 px-2 py-0.5 rounded font-mono">Limit: 7.5 mm/s</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4">ISO 10816 Mechanical Severity Threshold Control Chart</p>
+                    <div class="relative min-h-[280px]">
+                        <canvas id="chart-vibration"></canvas>
+                    </div>
+                </div>
+
+                <!-- Temperature Control Chart -->
+                <div class="card p-5">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="text-base font-semibold text-white">Bearing Operating Temperature (°C)</h2>
+                        <span class="text-xs bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2 py-0.5 rounded font-mono">Limit: 85.0 °C</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4">Thermal Degradation & Dissipation Ceiling Control Chart</p>
+                    <div class="relative min-h-[280px]">
+                        <canvas id="chart-temperature"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANOMALY EVENT LOG TABLE -->
+            <div class="card p-5">
+                <h2 class="text-base font-semibold text-white mb-1">Telemetry Anomaly Log Events</h2>
+                <p class="text-xs text-slate-400 mb-4">Readings exceeding ISO 10816 vibration or thermal thresholds</p>
+                <div class="overflow-x-auto max-h-64">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-800 text-slate-300 uppercase tracking-wider text-[11px] border-b border-slate-700 sticky top-0">
+                            <tr>
+                                <th class="p-3">Timestamp</th>
+                                <th class="p-3">Vibration (mm/s)</th>
+                                <th class="p-3">Temp (°C)</th>
+                                <th class="p-3">Pressure (PSI)</th>
+                                <th class="p-3">Current (Amps)</th>
+                                <th class="p-3">Anomaly Classification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-anomalies" class="divide-y divide-slate-800 text-slate-200">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ========================================================================= -->
+        <!-- PAGE 3: FAILURE PREDICTION & MAINTENANCE SCHEDULE -->
+        <!-- ========================================================================= -->
+        <div id="page3" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Pareto Root Cause Breakdown -->
+                <div class="card p-5">
+                    <h2 class="text-base font-semibold text-white mb-1">Pareto Analysis - Failure Root Causes (80/20 Rule)</h2>
+                    <p class="text-xs text-slate-400 mb-4">Cumulative Total Downtime Hours by Root Cause</p>
+                    <div class="relative min-h-[280px]">
+                        <canvas id="chart-pareto"></canvas>
+                    </div>
+                </div>
+
+                <!-- Maintenance Summary Stats -->
+                <div class="card p-5 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-semibold text-white mb-1">Maintenance Engineering Summary</h2>
+                        <p class="text-xs text-slate-400 mb-4">Work Orders & Repair Performance KPIs</p>
+                        
+                        <div class="space-y-4 text-sm mt-6">
+                            <div class="flex justify-between items-center p-3 bg-slate-800/60 rounded-lg border border-slate-700">
+                                <span class="text-slate-300"><i class="fa-solid fa-wrench text-blue-400 mr-2"></i>Total Work Orders Logged</span>
+                                <span id="maint-total-orders" class="font-bold text-white text-base">0</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-800/60 rounded-lg border border-slate-700">
+                                <span class="text-slate-300"><i class="fa-solid fa-clock text-amber-400 mr-2"></i>Total Downtime (Unplanned)</span>
+                                <span id="maint-total-downtime" class="font-bold text-amber-400 text-base">0 Hrs</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-800/60 rounded-lg border border-slate-700">
+                                <span class="text-slate-300"><i class="fa-solid fa-hand-holding-dollar text-emerald-400 mr-2"></i>Cumulative Maintenance Cost</span>
+                                <span id="maint-total-cost" class="font-bold text-emerald-400 text-base">$0</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-800/60 rounded-lg border border-slate-700">
+                                <span class="text-slate-300"><i class="fa-solid fa-stopwatch text-purple-400 mr-2"></i>Mean Time To Repair (MTTR)</span>
+                                <span id="maint-mttr" class="font-bold text-white text-base">0 Hrs</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROACTIVE WORK ORDER MATRIX TABLE -->
+            <div class="card p-5">
+                <h2 class="text-base font-semibold text-white mb-1">Proactive Work Order Schedule & Servicing Matrix</h2>
+                <p class="text-xs text-slate-400 mb-4">Historical maintenance logs with technician root cause notes</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-800 text-slate-300 uppercase tracking-wider text-[11px] border-b border-slate-700">
+                            <tr>
+                                <th class="p-3">Log ID</th>
+                                <th class="p-3">Equipment ID</th>
+                                <th class="p-3">Event Date</th>
+                                <th class="p-3">Type</th>
+                                <th class="p-3">Downtime (Hrs)</th>
+                                <th class="p-3">Repair Cost ($)</th>
+                                <th class="p-3">Failure Root Cause</th>
+                                <th class="p-3">Technician Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-maintenance" class="divide-y divide-slate-800 text-slate-200">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-3 px-6 text-center text-xs text-slate-500">
+        Industrial Predictive Maintenance Portfolio Project &copy; 2026 | Lead Industrial Data Engineer & Power BI Architect Spec
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        let dashboardData = null;
+        let chartInstances = {};
+
+        async function initDashboard() {
+            try {
+                const res = await fetch('/api/data');
+                dashboardData = await res.json();
+
+                renderPage1();
+                populateAssetDropdown();
+                renderPage3();
+                loadTelemetryChart();
+            } catch (err) {
+                console.error("Error fetching dashboard data:", err);
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active', 'text-white'));
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.add('active');
+        }
+
+        function renderPage1() {
+            const k = dashboardData.kpis;
+            document.getElementById('kpi-availability').innerText = `${k.availability_pct}%`;
+            document.getElementById('kpi-critical').innerText = k.critical_count;
+            document.getElementById('kpi-downtime-cost').innerText = `$${k.unplanned_downtime_cost.toLocaleString()}`;
+            document.getElementById('kpi-mtbf').innerText = `${k.mtbf_hours.toLocaleString()} Hrs`;
+
+            // Render Donut Chart
+            const ctxDonut = document.getElementById('chart-fleet-status').getContext('2d');
+            if (chartInstances['donut']) chartInstances['donut'].destroy();
+            chartInstances['donut'] = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Healthy', 'Warning', 'Critical'],
+                    datasets: [{
+                        data: [k.healthy_count, k.warning_count, k.critical_count],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { family: 'Inter', size: 11 } } }
+                    }
+                }
+            });
+
+            // Render Zone Risk Chart
+            const ctxZone = document.getElementById('chart-zone-risk').getContext('2d');
+            if (chartInstances['zone']) chartInstances['zone'].destroy();
+            chartInstances['zone'] = new Chart(ctxZone, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.zone_summary.map(z => z.Zone),
+                    datasets: [{
+                        label: 'Avg Health Index Score',
+                        data: dashboardData.zone_summary.map(z => z.Avg_Health),
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                        x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Populate Top High Risk Table
+            const tbody = document.getElementById('table-high-risk');
+            tbody.innerHTML = dashboardData.top_high_risk.map(item => `
+                <tr class="hover:bg-slate-800/50">
+                    <td class="p-3 font-semibold text-blue-400">${item.Equipment_ID}</td>
+                    <td class="p-3 font-medium">${item.Equipment_Name}</td>
+                    <td class="p-3 text-slate-400">${item.Category}</td>
+                    <td class="p-3 text-slate-400">${item.Plant_Zone}</td>
+                    <td class="p-3 font-mono">${item.Max_Vibration}</td>
+                    <td class="p-3 font-mono">${item.Max_Temperature}</td>
+                    <td class="p-3 font-bold">${item.Health_Score}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-1 text-[10px] font-bold rounded-md ${item.Status === 'Critical' ? 'badge-critical' : (item.Status === 'Warning' ? 'badge-warning' : 'badge-healthy')}">
+                            ${item.Status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateAssetDropdown() {
+            const select = document.getElementById('select-asset');
+            select.innerHTML = dashboardData.assets.map(a => `
+                <option value="${a.Equipment_ID}">${a.Equipment_ID} - ${a.Equipment_Name} (${a.Plant_Zone})</option>
+            `).join('');
+        }
+
+        async function loadTelemetryChart() {
+            const eqId = document.getElementById('select-asset').value || 'PUMP-101';
+            const res = await fetch(`/api/telemetry?equipment_id=${eqId}`);
+            const tel = await res.json();
+
+            // Update Metadata Header Badge
+            const assetInfo = dashboardData.assets.find(a => a.Equipment_ID === eqId);
+            if (assetInfo) {
+                document.getElementById('asset-meta-badge').innerHTML = `
+                    <span><i class="fa-solid fa-cube text-blue-400 mr-1"></i>Category: <b>${assetInfo.Category}</b></span>
+                    <span><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>Zone: <b>${assetInfo.Plant_Zone}</b></span>
+                    <span><i class="fa-solid fa-heart-pulse text-amber-400 mr-1"></i>Health Index: <b>${assetInfo.Health_Score}/100</b></span>
+                `;
+            }
+
+            // Vibration Chart
+            const ctxVib = document.getElementById('chart-vibration').getContext('2d');
+            if (chartInstances['vib']) chartInstances['vib'].destroy();
+            chartInstances['vib'] = new Chart(ctxVib, {
+                type: 'line',
+                data: {
+                    labels: tel.timestamps.map(t => t.split(' ')[0]),
+                    datasets: [
+                        {
+                            label: 'Vibration (mm/s)',
+                            data: tel.vibration,
+                            borderColor: '#3b82f6',
+                            borderWidth: 1.5,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'ISO 10816 Limit (7.5 mm/s)',
+                            data: Array(tel.timestamps.length).fill(7.5),
+                            borderColor: '#ef4444',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                        x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { display: false } }
+                    },
+                    plugins: { legend: { labels: { color: '#94a3b8' } } }
+                }
+            });
+
+            // Temperature Chart
+            const ctxTemp = document.getElementById('chart-temperature').getContext('2d');
+            if (chartInstances['temp']) chartInstances['temp'].destroy();
+            chartInstances['temp'] = new Chart(ctxTemp, {
+                type: 'line',
+                data: {
+                    labels: tel.timestamps.map(t => t.split(' ')[0]),
+                    datasets: [
+                        {
+                            label: 'Temperature (°C)',
+                            data: tel.temperature,
+                            borderColor: '#f97316',
+                            borderWidth: 1.5,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Max Limit (85.0 °C)',
+                            data: Array(tel.timestamps.length).fill(85.0),
+                            borderColor: '#f59e0b',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                        x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { display: false } }
+                    },
+                    plugins: { legend: { labels: { color: '#94a3b8' } } }
+                }
+            });
+
+            // Populate Anomalies Table
+            const tbodyAnom = document.getElementById('table-anomalies');
+            if (tel.anomalies.length === 0) {
+                tbodyAnom.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No telemetry anomaly readings recorded for this asset.</td></tr>`;
+            } else {
+                tbodyAnom.innerHTML = tel.anomalies.map(a => `
+                    <tr class="hover:bg-slate-800/50">
+                        <td class="p-3 font-mono text-slate-400">${a.Timestamp}</td>
+                        <td class="p-3 font-mono ${a.Vibration_mm_s >= 7.5 ? 'text-red-400 font-bold' : ''}">${a.Vibration_mm_s}</td>
+                        <td class="p-3 font-mono ${a.Temperature_C >= 85.0 ? 'text-red-400 font-bold' : ''}">${a.Temperature_C}</td>
+                        <td class="p-3 font-mono text-slate-400">${a.Pressure_PSI}</td>
+                        <td class="p-3 font-mono text-slate-400">${a.Current_Amperes}</td>
+                        <td class="p-3"><span class="badge-critical px-2 py-0.5 text-[10px] font-bold rounded">${a.Failure_Type}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function renderPage3() {
+            const k = dashboardData.kpis;
+            document.getElementById('maint-total-orders').innerText = dashboardData.maintenance_logs.length;
+            document.getElementById('maint-total-downtime').innerText = `${k.unplanned_downtime_hrs} Hrs`;
+            document.getElementById('maint-total-cost').innerText = `$${k.total_repair_cost.toLocaleString()}`;
+            document.getElementById('maint-mttr').innerText = `${k.mttr_hours} Hrs`;
+
+            // Pareto Chart
+            const ctxPareto = document.getElementById('chart-pareto').getContext('2d');
+            if (chartInstances['pareto']) chartInstances['pareto'].destroy();
+            chartInstances['pareto'] = new Chart(ctxPareto, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.pareto_causes.map(p => p.Failure_Root_Cause),
+                    datasets: [
+                        {
+                            label: 'Downtime Hours',
+                            data: dashboardData.pareto_causes.map(p => p.Downtime_Hours),
+                            backgroundColor: '#ef4444',
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Cumulative %',
+                            data: dashboardData.pareto_causes.map(p => p.Cum_Percent),
+                            borderColor: '#fbbf24',
+                            borderWidth: 2,
+                            type: 'line',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { type: 'linear', position: 'left', ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                        y1: { type: 'linear', position: 'right', min: 0, max: 100, ticks: { color: '#fbbf24' }, grid: { display: false } },
+                        x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    },
+                    plugins: { legend: { labels: { color: '#94a3b8' } } }
+                }
+            });
+
+            // Populate Maintenance Matrix Table
+            const tbodyMaint = document.getElementById('table-maintenance');
+            tbodyMaint.innerHTML = dashboardData.maintenance_logs.map(log => `
+                <tr class="hover:bg-slate-800/50">
+                    <td class="p-3 font-mono text-blue-400 font-semibold">${log.Log_ID}</td>
+                    <td class="p-3 font-semibold">${log.Equipment_ID}</td>
+                    <td class="p-3 text-slate-400">${log.Event_Date}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded ${log.Maintenance_Type === 'Unplanned Repair' ? 'badge-critical' : 'badge-healthy'}">${log.Maintenance_Type}</span></td>
+                    <td class="p-3 font-mono font-bold text-amber-400">${log.Downtime_Hours}</td>
+                    <td class="p-3 font-mono text-emerald-400">$${log.Repair_Cost_USD.toLocaleString()}</td>
+                    <td class="p-3 font-medium">${log.Failure_Root_Cause}</td>
+                    <td class="p-3 text-slate-400 max-w-xs truncate">${log.Technician_Notes}</td>
+                </tr>
+            `).join('');
+        }
+
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>

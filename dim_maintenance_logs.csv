@@ -1,0 +1,37 @@
+Log_ID,Equipment_ID,Event_Date,Maintenance_Type,Downtime_Hours,Repair_Cost_USD,Failure_Root_Cause,Technician_Notes
+LOG-1001,PUMP-101,2025-02-01,Predictive Overhaul,27.0,5369.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1002,PUMP-101,2025-03-17,Unplanned Repair,6.0,5110.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1003,PUMP-101,2025-06-02,Predictive Overhaul,31.0,3343.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1004,PUMP-102,2025-07-13,Predictive Overhaul,34.0,6359.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1005,PUMP-102,2025-09-29,Unplanned Repair,16.0,8357.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1006,PUMP-102,2025-12-23,Unplanned Repair,32.0,5504.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1007,PUMP-103,2025-03-02,Unplanned Repair,12.0,2013.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1008,PUMP-103,2025-04-21,Unplanned Repair,28.0,5157.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1009,PUMP-104,2025-04-17,Unplanned Repair,34.0,3392.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1010,PUMP-104,2025-05-01,Unplanned Repair,25.0,2697.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1011,PUMP-104,2025-10-24,Unplanned Repair,32.0,2023.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1012,PUMP-104,2025-11-26,Unplanned Repair,26.0,2367.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1013,PUMP-105,2025-06-09,Unplanned Repair,10.0,5301.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1014,PUMP-105,2025-12-06,Unplanned Repair,21.0,2746.0,Cavitation Overheat,Replaced degraded components following telemetry alert (Cavitation Overheat).
+LOG-1015,MTR-201,2025-01-16,Unplanned Repair,10.0,5084.0,Thermal Overload / Winding Short,Replaced degraded components following telemetry alert (Thermal Overload / Winding Short).
+LOG-1016,MTR-201,2025-07-19,Unplanned Repair,25.0,1570.0,Thermal Overload / Winding Short,Replaced degraded components following telemetry alert (Thermal Overload / Winding Short).
+LOG-1017,MTR-201,2025-10-11,Predictive Overhaul,7.0,2099.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1018,MTR-202,2025-10-09,Unplanned Repair,9.0,2689.0,Thermal Overload / Winding Short,Replaced degraded components following telemetry alert (Thermal Overload / Winding Short).
+LOG-1019,MTR-202,2025-10-22,Unplanned Repair,28.0,4056.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1020,MTR-203,2025-02-17,Predictive Overhaul,10.0,7616.0,Thermal Overload / Winding Short,Replaced degraded components following telemetry alert (Thermal Overload / Winding Short).
+LOG-1021,MTR-203,2025-03-22,Unplanned Repair,20.0,6105.0,Thermal Overload / Winding Short,Replaced degraded components following telemetry alert (Thermal Overload / Winding Short).
+LOG-1022,MTR-203,2025-08-23,Unplanned Repair,24.0,4188.0,Thermal Overload / Winding Short,Replaced degraded components following telemetry alert (Thermal Overload / Winding Short).
+LOG-1023,MTR-204,2025-11-15,Unplanned Repair,21.0,5132.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1024,MTR-205,2025-09-06,Unplanned Repair,8.0,5022.0,Bearing Degradation,Replaced degraded components following telemetry alert (Bearing Degradation).
+LOG-1025,PIPE-301,2025-01-31,Predictive Overhaul,24.0,4620.0,Pipeline Micro-Leak,Replaced degraded components following telemetry alert (Pipeline Micro-Leak).
+LOG-1026,PIPE-301,2025-03-12,Unplanned Repair,34.0,2477.0,Pipeline Micro-Leak,Replaced degraded components following telemetry alert (Pipeline Micro-Leak).
+LOG-1027,PIPE-301,2025-05-12,Unplanned Repair,22.0,1450.0,Pipeline Micro-Leak,Replaced degraded components following telemetry alert (Pipeline Micro-Leak).
+LOG-1028,PIPE-302,2025-04-04,Unplanned Repair,33.0,6955.0,Pressure Spike Breach,Replaced degraded components following telemetry alert (Pressure Spike Breach).
+LOG-1029,PIPE-303,2025-04-24,Predictive Overhaul,32.0,7200.0,Pressure Spike Breach,Replaced degraded components following telemetry alert (Pressure Spike Breach).
+LOG-1030,PIPE-303,2025-06-12,Unplanned Repair,30.0,5287.0,Pressure Spike Breach,Replaced degraded components following telemetry alert (Pressure Spike Breach).
+LOG-1031,PIPE-304,2025-10-27,Unplanned Repair,17.0,7156.0,Pressure Spike Breach,Replaced degraded components following telemetry alert (Pressure Spike Breach).
+LOG-1032,PIPE-304,2025-10-31,Predictive Overhaul,21.0,2276.0,Pipeline Micro-Leak,Replaced degraded components following telemetry alert (Pipeline Micro-Leak).
+LOG-1033,PIPE-305,2025-08-29,Unplanned Repair,31.0,3574.0,Pressure Spike Breach,Replaced degraded components following telemetry alert (Pressure Spike Breach).
+LOG-1034,PIPE-305,2025-11-13,Predictive Overhaul,15.0,7770.0,Pressure Spike Breach,Replaced degraded components following telemetry alert (Pressure Spike Breach).
+LOG-1035,PIPE-305,2025-11-17,Unplanned Repair,28.0,1854.0,Pipeline Micro-Leak,Replaced degraded components following telemetry alert (Pipeline Micro-Leak).
+LOG-1036,PIPE-305,2025-11-26,Predictive Overhaul,8.0,7146.0,Pressure Spike Breach,Replaced degraded components following telemetry alert (Pressure Spike Breach).

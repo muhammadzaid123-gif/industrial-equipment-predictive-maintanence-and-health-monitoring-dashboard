@@ -1,0 +1,246 @@
+// ===============================================================================
+// INDUSTRIAL EQUIPMENT PREDICTIVE MAINTENANCE - ADVANCED DAX MEASURES LIBRARY
+// Author: Lead Power BI Architect & Industrial Data Engineer
+// VertiPaq Engine Optimized | Solves Dynamic Asset Health & Reliability Analytics
+// ===============================================================================
+
+// -------------------------------------------------------------------------------
+// 1. BASE FLEET & TELEMETRY AGGREGATIONS
+// -------------------------------------------------------------------------------
+
+Total Assets = 
+COUNTROWS('Dim_Equipment')
+
+Total Telemetry Reading Hours = 
+COUNTROWS('Fact_Sensor_Telemetries')
+
+Avg Vibration (mm/s) = 
+AVERAGE('Fact_Sensor_Telemetries'[Vibration_mm_s])
+
+Avg Temperature (°C) = 
+AVERAGE('Fact_Sensor_Telemetries'[Temperature_C])
+
+Avg Pressure (PSI) = 
+AVERAGE('Fact_Sensor_Telemetries'[Pressure_PSI])
+
+Avg Operational RPM = 
+AVERAGE('Fact_Sensor_Telemetries'[Operational_RPM])
+
+Avg Current (Amperes) = 
+AVERAGE('Fact_Sensor_Telemetries'[Current_Amperes])
+
+Total Anomaly Event Logs = 
+CALCULATE(
+    COUNTROWS('Fact_Sensor_Telemetries'),
+    'Fact_Sensor_Telemetries'[Anomaly_Flag] = 1
+)
+
+// -------------------------------------------------------------------------------
+// 2. DYNAMIC ASSET HEALTH INDEX & STATUS CLASSIFICATION (ISO 10816 ALIGNED)
+// -------------------------------------------------------------------------------
+
+/*
+  Calculates a dynamic 0-100 Health Score per Asset or Fleet context.
+  Deducts penalties for high vibration (>7.5 mm/s ISO limit) and high temperature (>85°C).
+*/
+Asset Health Index = 
+VAR MaxVib = MAX('Fact_Sensor_Telemetries'[Vibration_mm_s])
+VAR MaxTemp = MAX('Fact_Sensor_Telemetries'[Temperature_C])
+VAR VibPenalty = IF(MaxVib > 7.5, 50, IF(MaxVib > 4.5, 25, 0))
+VAR TempPenalty = IF(MaxTemp > 85.0, 50, IF(MaxTemp > 75.0, 20, 0))
+VAR RawScore = 100 - VibPenalty - TempPenalty
+RETURN
+    MAX(0, RawScore)
+
+
+/*
+  SWITCH Logic for Dynamic Asset Health Classification
+  Returns: Critical, Warning, or Healthy
+*/
+Equipment Health Status = 
+VAR MaxVib = MAX('Fact_Sensor_Telemetries'[Vibration_mm_s])
+VAR MaxTemp = MAX('Fact_Sensor_Telemetries'[Temperature_C])
+VAR MaxPressDrop = MIN('Fact_Sensor_Telemetries'[Pressure_PSI])
+RETURN
+    SWITCH(
+        TRUE(),
+        MaxVib >= 7.50 || MaxTemp >= 85.0, "Critical",
+        MaxVib >= 4.50 || MaxTemp >= 75.0, "Warning",
+        "Healthy"
+    )
+
+
+/*
+  Visual Color Indicator / KPI Badge for Power BI Cards & Tables
+*/
+Equipment Status Indicator = 
+VAR CurrentStatus = [Equipment Health Status]
+RETURN
+    SWITCH(
+        CurrentStatus,
+        "Critical", "🔴 Critical (Urgent Service Required)",
+        "Warning",  "🟡 Warning (Elevated Degradation)",
+        "Healthy",  "🟢 Operational (Healthy)",
+        "⚪ Unknown"
+    )
+
+
+Critical Assets Count = 
+CALCULATE(
+    DISTINCTCOUNT('Fact_Sensor_Telemetries'[Equipment_ID]),
+    FILTER(
+        VALUES('Fact_Sensor_Telemetries'[Equipment_ID]),
+        [Equipment Health Status] = "Critical"
+    )
+)
+
+Warning Assets Count = 
+CALCULATE(
+    DISTINCTCOUNT('Fact_Sensor_Telemetries'[Equipment_ID]),
+    FILTER(
+        VALUES('Fact_Sensor_Telemetries'[Equipment_ID]),
+        [Equipment Health Status] = "Warning"
+    )
+)
+
+Healthy Assets Count = 
+CALCULATE(
+    DISTINCTCOUNT('Fact_Sensor_Telemetries'[Equipment_ID]),
+    FILTER(
+        VALUES('Fact_Sensor_Telemetries'[Equipment_ID]),
+        [Equipment Health Status] = "Healthy"
+    )
+)
+
+
+// -------------------------------------------------------------------------------
+// 3. DOWNTIME & FINANCIAL MAINTENANCE COSTS
+// -------------------------------------------------------------------------------
+
+Total Maintenance Events = 
+COUNTROWS('Dim_Maintenance_Logs')
+
+Total Unplanned Downtime Hours = 
+CALCULATE(
+    SUM('Dim_Maintenance_Logs'[Downtime_Hours]),
+    'Dim_Maintenance_Logs'[Maintenance_Type] = "Unplanned Repair"
+)
+
+Total Planned Maintenance Hours = 
+CALCULATE(
+    SUM('Dim_Maintenance_Logs'[Downtime_Hours]),
+    'Dim_Maintenance_Logs'[Maintenance_Type] IN {"Preventative Servicing", "Predictive Overhaul"}
+)
+
+Total Downtime Hours (All) = 
+SUM('Dim_Maintenance_Logs'[Downtime_Hours])
+
+Cumulative Maintenance Cost = 
+SUM('Dim_Maintenance_Logs'[Repair_Cost_USD])
+
+/*
+  Estimated Industrial Downtime Impact ($500/hr operational loss benchmark)
+*/
+Estimated Unplanned Downtime Cost = 
+[Total Unplanned Downtime Hours] * 500
+
+Total Cost of Reliability Impact = 
+[Cumulative Maintenance Cost] + [Estimated Unplanned Downtime Cost]
+
+
+// -------------------------------------------------------------------------------
+// 4. RELIABILITY ENGINEERING KPIS (MTBF & MTTR)
+// -------------------------------------------------------------------------------
+
+Total Fleet Operating Hours = 
+CALCULATE(
+    COUNTROWS('Fact_Sensor_Telemetries'),
+    ALL('Dim_Calendar')
+)
+
+Total Failures Count = 
+CALCULATE(
+    COUNTROWS('Dim_Maintenance_Logs'),
+    'Dim_Maintenance_Logs'[Maintenance_Type] = "Unplanned Repair"
+)
+
+/*
+  Mean Time Between Failures (MTBF) in Hours
+  Formula: Total Operating Hours / Total Failure Count
+*/
+MTBF (Mean Time Between Failures) = 
+VAR Failures = [Total Failures Count]
+VAR OperatingHours = [Total Fleet Operating Hours]
+RETURN
+    IF(
+        Failures > 0,
+        DIVIDE(OperatingHours, Failures, 0),
+        OperatingHours
+    )
+
+/*
+  Mean Time To Repair (MTTR) in Hours
+  Formula: Total Unplanned Downtime Hours / Total Failure Count
+*/
+MTTR (Mean Time To Repair) = 
+VAR Failures = [Total Failures Count]
+VAR Downtime = [Total Unplanned Downtime Hours]
+RETURN
+    DIVIDE(Downtime, Failures, 0)
+
+Fleet Operational Availability % = 
+VAR TotalPlannedHours = [Total Fleet Operating Hours]
+VAR DowntimeHours = [Total Downtime Hours (All)]
+RETURN
+    DIVIDE(TotalPlannedHours - DowntimeHours, TotalPlannedHours, 1)
+
+
+// -------------------------------------------------------------------------------
+// 5. TIME INTELLIGENCE DAX CALCULATIONS
+// -------------------------------------------------------------------------------
+
+Failures MTD = 
+CALCULATE(
+    [Total Failures Count],
+    DATESMTD('Dim_Calendar'[Date])
+)
+
+Failures YTD = 
+CALCULATE(
+    [Total Failures Count],
+    DATESYTD('Dim_Calendar'[Date])
+)
+
+Failures Previous Month = 
+CALCULATE(
+    [Total Failures Count],
+    PREVIOUSMONTH('Dim_Calendar'[Date])
+)
+
+Failures MoM Growth % = 
+VAR CurrentMonth = [Total Failures Count]
+VAR PM = [Failures Previous Month]
+RETURN
+    IF(
+        NOT ISBLANK(PM) && PM > 0,
+        DIVIDE(CurrentMonth - PM, PM, 0),
+        BLANK()
+    )
+
+Cumulative Failures Running Total = 
+CALCULATE(
+    [Total Failures Count],
+    FILTER(
+        ALLSELECTED('Dim_Calendar'[Date]),
+        'Dim_Calendar'[Date] <= MAX('Dim_Calendar'[Date])
+    )
+)
+
+Cumulative Maintenance Cost Running Total = 
+CALCULATE(
+    [Cumulative Maintenance Cost],
+    FILTER(
+        ALLSELECTED('Dim_Calendar'[Date]),
+        'Dim_Calendar'[Date] <= MAX('Dim_Calendar'[Date])
+    )
+)
